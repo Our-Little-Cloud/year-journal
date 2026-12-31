@@ -172,8 +172,10 @@ const jobs = {
   roseL: () => page('roseL', 605, true, { color: '#C49474', dots: 1 }),
   roseR: () => page('roseR', 627, false, { color: '#C49474', dots: 1 }),
   rose: () => sheet('rose', { w: 1300, h: 868, color: '#E2C6A9', seed: 141, wear: 70, mottle: 0.05 }),
-  albumL: () => page('albumL', 705, true, { color: '#3A4C40', bump: 1, fibre: 0.09, mottle: 0.08 }),
-  albumR: () => page('albumR', 727, false, { color: '#3A4C40', bump: 1, fibre: 0.09, mottle: 0.08 }),
+  duskL: () => page('duskL', 905, true, { color: '#A3B1B2', mottle: 0.06, fibre: 0.12, bump: 0.9 }),
+  duskR: () => page('duskR', 927, false, { color: '#A3B1B2', mottle: 0.06, fibre: 0.12, bump: 0.9 }),
+  noteL: () => page('noteL', 705, true, { color: '#F1EDE2', mottle: 0.03, fibre: 0.035, bump: 0.5, wear: 40, spots: 1 }), // white dotted notebook, dyed by each month
+  noteR: () => page('noteR', 727, false, { color: '#F1EDE2', mottle: 0.03, fibre: 0.035, bump: 0.5, wear: 40, spots: 1 }),
   cardstockL: () => page('cardstockL', 805, true, { color: '#A8854A', bump: 1, fibre: 0.1, mottle: 0.07 }),
   cardstockR: () => page('cardstockR', 827, false, { color: '#A8854A', bump: 1, fibre: 0.1, mottle: 0.07 }),
   cork: async () => {
@@ -217,6 +219,7 @@ function page(name, seed, left, o = {}) {
   return sheet(name, { w, h, color: '#C6A67C', seed, wear: 90, mottle: 0.075, fibre: 0.085, bump: 0.8, light: 0.06, ...o, paint: (x, y, i, c) => {
     if (o.line) { if (y > 170 && y % 80 < 2.5) c = c.map((v, k) => mix(v, [70, 110, 150][k], 0.45)); if (Math.abs(x - 118) < 1.6) c = c.map((v, k) => mix(v, [176, 74, 60][k], 0.6)) }
     if (o.grid && (x % 40 < 2 || y % 40 < 2)) c = c.map((v, k) => mix(v, [84, 112, 122][k], x % 200 < 2 || y % 200 < 2 ? 0.42 : 0.22))
+    if (o.spots && Math.hypot((x % 44) - 22, (y % 44) - 22) < 2.3) c = c.map((v) => v * 0.8)
     if (o.dots) { // old wrapping paper with small printed crosses
       const u = ((x + ((y / 60) | 0) % 2 * 30) % 60) - 30, v = (y % 60) - 30; if ((Math.abs(u) < 1.6 && Math.abs(v) < 6) || (Math.abs(v) < 1.6 && Math.abs(u) < 6)) c = c.map((q, k) => mix(q, [150, 70, 48][k], 0.4))
     }

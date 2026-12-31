@@ -29,6 +29,7 @@ export function InkFilters() {
   return <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden><defs>
     {f('ink', 1.5, '2.2 0 0 0 0', 0.06, 3)}
     {f('stamp', 1.9, '4.6 0 0 0 -0.95', 0.42, 8)}
+    <filter id="doodle" x="-12%" y="-12%" width="124%" height="124%" colorInterpolationFilters="sRGB"><feTurbulence type="fractalNoise" baseFrequency={0.028} numOctaves={2} seed={7} result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale={5} xChannelSelector="R" yChannelSelector="G" /><feGaussianBlur stdDeviation={0.42} /></filter>
     {f('foil', 1.3, '5 0 0 0 -0.9', 0.6, 5)}
   </defs></svg>
 }

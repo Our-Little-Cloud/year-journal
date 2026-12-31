@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import type { Snapshot } from '../../shared/types'
 import { InkFilters } from './art'
 import { merge, Still } from './Board'
-import { collect, MONTH, MonthUnder } from './Months'
+import { collect, MONTH, MonthPaper, MonthUnder } from './Months'
 import { settings } from './sound'
 import { DeskContext, paper, type Desk } from './ui'
 import { VISION } from './Vision'
@@ -22,5 +22,5 @@ export function Print({ what }: { what: URLSearchParams }) {
   if (!snap) return null
   const desk = { snap, act: async () => undefined } as unknown as Desk, board = vision ? 'vision' : `month-${m}`, { list, info } = merge(board, snap.bits.filter((b) => b.board === board), vision ? [] : collect(snap, m)), [w, h] = vision ? VISION : MONTH, k = vision ? 1 : 1.6
   return <DeskContext.Provider value={desk}><InkFilters /><div className="printing still" data-ready={ready || undefined} style={{ width: w, height: vision ? h : 860, transform: `scale(${k})`, transformOrigin: '0 0', position: 'absolute', left: 0, top: 0, overflow: 'hidden', ...(vision ? { ...paper('cork'), backgroundSize: '100% 100%' } : {}) }}>
-    {!vision && <><div className="page" style={{ ...paper('albumL'), left: 0, top: 0 }} /><div className="page" style={{ ...paper('albumR'), left: 689, top: 0 }} /></>}<div style={{ position: 'absolute', inset: 0, top: vision ? 0 : 42 }}>{!vision && <MonthUnder m={m} />}<Still list={list} info={info} /></div></div></DeskContext.Provider>
+    {!vision && <><MonthPaper m={m} side="left" style={{ left: 0, top: 0 }} /><MonthPaper m={m} side="right" style={{ left: 689, top: 0 }} /></>}<div style={{ position: 'absolute', inset: 0, top: vision ? 0 : 42 }}>{!vision && <MonthUnder m={m} />}<Still list={list} info={info} /></div></div></DeskContext.Provider>
 }

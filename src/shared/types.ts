@@ -20,7 +20,9 @@ export type Idea = IdeaFields & { id: string; list: 'jar' | 'bucket'; entry: str
 // One thing glued onto the vision board or a month page. An 'auto' bit is something the month collected by itself; it is only stored once it has been moved or taken off (look: 'hidden').
 export const bitTypes = ['photo', 'text', 'quote', 'tape', 'sticker', 'scrap', 'auto'] as const
 export type Bit = { id: string; board: string; type: (typeof bitTypes)[number]; x: number; y: number; w: number; h: number; r: number; z: number; file: string; text: string; look: string }
-export type Snapshot = { about: { owner: string; town: string }; bits: Bit[]; entries: Entry[]; goals: Goal[]; ideas: Idea[]; cards: PunchCard[]; rewards: Reward[]; words: Word[]; settings: Record<string, string>; lastBackup: string | null }
+// 'open' lies in the jar, the other two are over.
+export type Worry = { id: string; text: string; kind: 'act' | 'let'; step: string; state: 'open' | 'ok' | 'handled'; day: string; tilt: number }
+export type Snapshot = { about: { owner: string; town: string }; bits: Bit[]; entries: Entry[]; goals: Goal[]; ideas: Idea[]; cards: PunchCard[]; rewards: Reward[]; words: Word[]; worries: Worry[]; settings: Record<string, string>; lastBackup: string | null }
 export type Mark = Pick<Punch, 'x' | 'y' | 'r' | 's'>
 export type Action =
   | { t: 'punch'; card: string; day: string; mark: Mark }
@@ -53,6 +55,9 @@ export type Action =
   | { t: 'moveIdea'; id: string; to: number }
   | { t: 'takeIdea'; id: string; entry: string; status: 'now' | 'done'; day: string }
   | { t: 'returnIdea'; id: string }
+  | { t: 'addWorry'; id: string; text: string; kind: Worry['kind']; step: string; home: boolean; day: string }
+  | { t: 'markWorry'; id: string; state: Worry['state']; day: string }
+  | { t: 'deleteWorry'; id: string }
   | { t: 'bits'; board: string; put: Bit[]; drop: string[] }
 // A picture copied into the journal's folder, waiting for its small version.
 export type Staged = { file: string; bytes: Uint8Array } | { error: string }

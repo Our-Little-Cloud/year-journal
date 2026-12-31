@@ -6,17 +6,18 @@ import { BooksLeft, BooksRight, GamesLeft, GamesRight, PassportLeft, PassportRig
 import { EntryPage } from './EntryPage'
 import { HomeLeft, HomeRight } from './Home'
 import { CardForm, Lift } from './Lift'
-import { MonthSpread } from './Months'
+import { MonthPaper, monthShown, MonthSpread } from './Months'
 import { VisionSpread } from './Vision'
 import { UsLeft, UsRight } from './UsTwo'
+import { WorryLeft, WorryRight } from './Worry'
 import { PolishLeft, PolishRight } from './PolishPage'
 import { play, settings } from './sound'
 import { active, DeskContext, newMark, niceDay, pages, paper, T, type Desk, type Page, type View } from './ui'
 
 const W = 1600, H = 940
-const tabs: [string, string, string, Page | number][] = [
+const tabs: [string, string, string, Page][] = [
   ['Punch cards', 'Pieczątki', '#8A3B34', 'cards'], ['Polish', 'Polski', '#3D4A66', 'polish'], ['Passport', 'Paszport', '#5E7257', 'passport'], ['Books', 'Książki', '#5C1F2C', 'books'], ['Games', 'Gry', '#6C6B3B', 'games'], ['Projects', 'Projekty', '#25314D', 'projects'],
-  ['Us two', 'My dwoje', '#AD5033', 'us'], ['Vision board', 'Mapa marzeń', '#A07C3A', 'vision'], ['Months', 'Miesiące', '#22382C', 'months'], ['Worry jar', 'Słoik zmartwień', '#7A4A30', 6]
+  ['Us two', 'My dwoje', '#AD5033', 'us'], ['Vision board', 'Mapa marzeń', '#A07C3A', 'vision'], ['Months', 'Miesiące', '#22382C', 'months'], ['Worry jar', 'Słoik zmartwień', '#7A4A30', 'worry']
 ]
 // If one page breaks, the rest of the journal stays usable.
 class Safe extends Component<{ children: ReactNode; side: 'left' | 'right' }, { bad: boolean }> {
@@ -68,6 +69,15 @@ function Journal({ snap, setSnap }: { snap: Snapshot; setSnap: (s: Snapshot) => 
   const shut = () => { setOut(undefined); closeEntry(); setSlip(undefined); setTools(false); setFresh(false); setOver(undefined); setView('front') }
   useEffect(() => { const no = (e: Event) => e.preventDefault(); addEventListener('dragover', no); addEventListener('drop', no); return () => { removeEventListener('dragover', no); removeEventListener('drop', no) } }, [])
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape') shut() }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
+  // Ctrl + Page Up / Page Down turns to the section before or after, Ctrl + Home goes to the home page.
+  const turn = useRef((_: string) => {})
+  turn.current = (k) => { if (phase !== 'open') return; const i = pages.indexOf(page), n = pages.length; go(k === 'Home' ? 'home' : pages[(i + (k === 'PageDown' ? 1 : n - 1)) % n]) }
+  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.ctrlKey && ['PageUp', 'PageDown', 'Home'].includes(e.key) && !(e.target as Element).closest?.('textarea, input')) { e.preventDefault(); turn.current(e.key) } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
+  // When something held above the book is put away, the keyboard goes back to where it was.
+  const last = useRef<HTMLElement>(undefined)
+  useEffect(() => { const f = (e: FocusEvent) => { if ((e.target as Element).closest?.('.book')) last.current = e.target as HTMLElement }; addEventListener('focusin', f); return () => removeEventListener('focusin', f) }, [])
+  const above = !!out || fresh || !!entry || !!over || !!slip
+  useEffect(() => { if (!above && last.current?.isConnected && document.activeElement === document.body) last.current.focus({ preventScroll: true }) }, [above])
   useEffect(() => { if (slip) slipRef.current?.focus() }, [slip])
   // A page that was opened but left completely empty disappears again.
   function closeEntry() {
@@ -97,7 +107,7 @@ function Journal({ snap, setSnap }: { snap: Snapshot; setSnap: (s: Snapshot) => 
     setSlip(<><b className="title">{r.ok ? (kind === 'restore' ? 'RESTORED' : 'EXPORTED') : 'THAT DID NOT WORK'}</b><span className="hand path">{r.message}</span></>)
   }
   const desk: Desk = { snap, act, go, take, tell: setSlip, punch, wake, open: openEntry, create, show: setOver }, written = snap.entries.find((e) => e.id === entry), busy = !!lifted || fresh || !!written || !!over, spread = `${page}${S[page + '.part'] ?? ''}-${epoch}`
-  const [L, Rt] = { home: [<HomeLeft out={out} />, <HomeRight />], cards: [<CardsLeft out={out} />, <CardsRight out={out} onNew={() => { play('paper'); setFresh(true) }} />], polish: [<PolishLeft />, <PolishRight />], passport: [<PassportLeft />, <PassportRight />], books: [<BooksLeft />, <BooksRight />], games: [<GamesLeft />, <GamesRight />], projects: [<ProjectsLeft />, <ProjectsRight />], us: [<UsLeft />, <UsRight />], vision: [<Bare tex="cardstockL" side="left" />, <Bare tex="cardstockR" side="right" />], months: [<Bare tex="albumL" side="left" />, <Bare tex="albumR" side="right" />] }[page]
+  const [L, Rt] = { home: [<HomeLeft out={out} />, <HomeRight />], cards: [<CardsLeft out={out} />, <CardsRight out={out} onNew={() => { play('paper'); setFresh(true) }} />], polish: [<PolishLeft />, <PolishRight />], passport: [<PassportLeft />, <PassportRight />], books: [<BooksLeft />, <BooksRight />], games: [<GamesLeft />, <GamesRight />], projects: [<ProjectsLeft />, <ProjectsRight />], us: [<UsLeft />, <UsRight />], vision: [<Bare tex="cardstockL" side="left" />, <Bare tex="cardstockR" side="right" />], months: [<MonthPaper m={monthShown(S)} side="left" />, <MonthPaper m={monthShown(S)} side="right" />], worry: [<WorryLeft />, <WorryRight />] }[page]
   return <DeskContext.Provider value={desk}><div className={`table ${motion ? '' : 'still'}`} style={paper('table')}>
     <InkFilters />
     <div className={`stage ${phase}`} style={{ width: W, height: H, transform: `translate(-50%,-50%) scale(${scale})` }}>
@@ -105,7 +115,7 @@ function Journal({ snap, setSnap }: { snap: Snapshot; setSnap: (s: Snapshot) => 
       <div className="book" inert={busy}>
         <div className="board rightboard" style={paper('cloth')} />
         <nav className="tabs" aria-label="Sections">{tabs.map(([en, pl, color, to], i) => <button key={en} className={`tab k${i % 3}`} aria-current={to === page ? 'page' : undefined} style={{ top: 24 + i * 77, width: [142, 150, 136, 146, 139][i % 5], left: [0, 5, -3, 3, -5, 2, 6, -2, 4, 0][i], transform: `rotate(${[0.5, -0.6, 0.3, -0.3, 0.7, -0.5, 0.2, 0.6, -0.7, 0.4][i]}deg)` }} tabIndex={phase === 'open' ? 0 : -1}
-          onClick={() => { if (typeof to === 'string') return go(to); play('paper'); setSlip(<><b className="title">{en.toUpperCase()}</b><span className="hand">These pages get glued in during Stage {to}.</span></>) }}><i style={{ background: `url(${T('grain')}), ${color}` }} /><span className="title">{en}</span>{polish && <small className="hand" lang="pl">{pl}</small>}</button>)}</nav>
+          onClick={() => go(to)}><i style={{ background: `url(${T('grain')}), ${color}` }} /><span className="title">{en}</span>{polish && <small className="hand" lang="pl">{pl}</small>}</button>)}</nav>
         <div className="stack r" /><div key={'r' + spread}><Safe side="right">{Rt}</Safe></div>
         <div className={`lefthalf ${turned ? 'flipped' : ''}`} key={'l' + spread} inert={phase !== 'open'}><div className="board leftboard" style={paper('cloth')} /><div className="stack l" /><Safe side="left">{L}</Safe></div>
         {(page === 'vision' || page === 'months') && <div className={`spread ${page}`} key={'s' + spread} inert={phase !== 'open'}><Safe side="left">{page === 'vision' ? <VisionSpread /> : <MonthSpread />}</Safe></div>}
@@ -114,7 +124,7 @@ function Journal({ snap, setSnap }: { snap: Snapshot; setSnap: (s: Snapshot) => 
         {phase !== 'open' && phase !== 'turning' && <Cover owner={snap.about.owner} onOpen={open} />}
       </div>
       {tools && <div className="slip toolslip" style={paper('cream')}><Tick on={sound} set={(v) => flick('sound', v)}>sounds</Tick><Tick on={motion} set={(v) => flick('motion', v)}>animations</Tick><Tick on={polish} set={(v) => flick('polishNames', v)}>Polish names</Tick>
-        <hr /><button className="type" onClick={() => void file('exportAll')}>Export everything</button><button className="type" onClick={() => void file('restore')}>Restore from backup</button><small className="type">{snap.lastBackup ? `last automatic backup: ${niceDay(snap.lastBackup)}` : 'a backup is made once a day'}</small></div>}
+        <hr /><button className="type" onClick={() => void file('exportAll')}>Export everything</button><button className="type" onClick={() => void file('restore')}>Restore from backup</button><small className="type">{snap.lastBackup ? `last automatic backup: ${niceDay(snap.lastBackup)}` : 'a backup is made once a day'}</small><small className="type">Ctrl + Page Up or Page Down turns the pages, Esc puts things away</small></div>}
       {lifted && <Lift card={lifted} view={view} setView={setView} close={shut} />}
       {over}
       {written && <EntryPage key={written.id} e={written} close={shut} />}

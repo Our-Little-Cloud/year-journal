@@ -1,7 +1,7 @@
 {
   "name": "journal-2027",
   "productName": "Journal 2027",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "description": "A personal travel journal for 2027",
   "private": true,
   "main": "./out/main/index.js",

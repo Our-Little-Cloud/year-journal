@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import { userInfo } from 'node:os'
 import starter from '#starter'
-import type { Action, Bit, Entry, Goal, Idea, Photo, PunchCard, Reward, Snapshot, Word } from '../shared/types'
+import type { Action, Bit, Entry, Goal, Idea, Photo, PunchCard, Reward, Snapshot, Word, Worry } from '../shared/types'
 import { bitTypes, costs, givers, isoDay, kinds, lengths, seasons, spots } from '../shared/types'
 
 // Never edit a migration that has shipped. Add a new one at the end.
@@ -60,7 +60,8 @@ const migrations: ((db: DatabaseSync) => void)[] = [
   (db) => {
     db.exec(`CREATE TABLE bits (id TEXT PRIMARY KEY, board TEXT NOT NULL, type TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, w REAL NOT NULL, h REAL NOT NULL, r REAL NOT NULL, z REAL NOT NULL, file TEXT NOT NULL DEFAULT '', text TEXT NOT NULL DEFAULT '', look TEXT NOT NULL DEFAULT '');
       CREATE INDEX bits_board ON bits(board, z);`)
-  }
+  },
+  (db) => { db.exec("CREATE TABLE worries (id TEXT PRIMARY KEY, text TEXT NOT NULL, kind TEXT NOT NULL, step TEXT NOT NULL DEFAULT '', state TEXT NOT NULL DEFAULT 'open', day TEXT NOT NULL, ended TEXT, tilt REAL NOT NULL, sort INTEGER NOT NULL)") }
 ]
 // The name on the cover is the name of the Windows account.
 const owner = (() => { try { return userInfo().username } catch { return '' } })()
@@ -104,7 +105,7 @@ export class Journal {
     const db = (this.db = new DatabaseSync(file))
     try {
       // WAL + FULL: every change is on the disk before the page shows it.
-      db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;')
+      db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON; PRAGMA foreign_keys=ON;')
       const v = version(db)
       if (v > SCHEMA) throw new Error('This journal was last opened by a newer version of the app.')
       if (v > 0 && v < SCHEMA) beforeMigrate(db)
@@ -128,6 +129,7 @@ export class Journal {
       ideas: all<Idea>('SELECT id, list, text, seasons, cost, length, spot, giver, entry, tilt FROM ideas ORDER BY sort'),
       cards: cards.map((c) => ({ ...c, hasNext: nexts.has(c.id), punches: punches.filter((p) => p.card === c.id) })),
       rewards: all<Reward>('SELECT id, grp, text FROM rewards ORDER BY sort'), words: all<Word>('SELECT id, pl, en, box, due FROM words ORDER BY sort DESC'),
+      worries: all<Worry>('SELECT id, text, kind, step, state, day, tilt FROM worries ORDER BY sort'),
       settings: Object.fromEntries(all<{ key: string; value: string }>('SELECT * FROM settings').map((s) => [s.key, s.value])), lastBackup
     }
   }
@@ -236,6 +238,16 @@ export class Journal {
         if (e.status !== 'done' && !e.review && !e.rating && !e.brave && !e.n && !Object.values(JSON.parse(e.details) as Record<string, string>).some((v) => v.trim())) run('DELETE FROM entries WHERE id=?', e.id)
         return
       }
+      case 'addWorry': {
+        const text = str(a.text, 400).trim(), step = str(a.step, 48).trim(); if (!text) return
+        if (!ID.test(a.id)) throw new Error('Bad id')
+        run("INSERT INTO worries (id, text, kind, step, day, tilt, sort) VALUES (?,?,?,?,?,?,?)", a.id, text, one(a.kind, ['act', 'let']), step, day(a.day), tilt(), next('worries'))
+        // The step goes to the home page only when asked, never the worry itself.
+        if (a.home && step) run("INSERT INTO settings VALUES ('next',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", step)
+        run("DELETE FROM settings WHERE key IN ('worry.draft', 'worry.step')"); return
+      }
+      case 'markWorry': { const state = one(a.state, ['open', 'ok', 'handled']); run('UPDATE worries SET state=?, ended=? WHERE id=?', state, state === 'open' ? null : day(a.day), str(a.id, 60)); return }
+      case 'deleteWorry': run('DELETE FROM worries WHERE id=?', str(a.id, 60)); return
       case 'bits': {
         const board = str(a.board, 20); if (!/^(vision|month-(\d|1[01]))$/.test(board)) throw new Error('Bad board')
         for (const id of a.drop.slice(0, 2000)) run('DELETE FROM bits WHERE id=? AND board=?', str(id, 120), board)

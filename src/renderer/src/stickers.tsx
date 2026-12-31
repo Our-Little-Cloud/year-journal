@@ -1,5 +1,7 @@
 // Stickers: solid shapes with a paper edge, a few inked lines on top.
 import { shapes } from './art'
+import { DoodleSticker } from './doodles'
+import { themes } from './themes'
 
 const ray = Array.from({ length: 24 }, (_, i) => { const a = (i * Math.PI) / 12, r = i % 2 ? 17 : 28; return `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}` }).join('L')
 const petals = Array.from({ length: 6 }, (_, i) => { const a = (i * Math.PI) / 3, b = a + Math.PI / 3, p = (t: number, r: number) => `${(Math.cos(t) * r).toFixed(1)} ${(Math.sin(t) * r).toFixed(1)}`; return `${i ? '' : 'M' + p(a - 0.52, 12)}C${p(a - 0.5, 33)} ${p(a + 0.5, 33)} ${p(b - 0.52, 12)}` }).join('') + 'Z'
@@ -13,6 +15,7 @@ export const stickers: Record<string, [string, string, string]> = {
 }
 export const stickerInks = ['#AD5033', '#25314D', '#6C6B3B', '#5C1F2C', '#E5C36F', '#8FA3AE', '#C27A62', '#4B5A3F']
 export function Sticker({ name, color }: { name: string; color?: string }) {
+  if (name.startsWith('d.')) return <DoodleSticker name={name.slice(2)} p={(themes[Number(color?.slice(1))] ?? themes[0]).ink} />
   const [d, lines, own] = stickers[name] ?? stickers.star, c = color || own, light = ['#E5C36F', '#D9A441', '#8FA3AE', '#C27A62'].includes(c)
   return <svg viewBox="-38 -38 76 76" width="100%" height="100%" aria-hidden><path d={d} transform="translate(1 1.8)" fill="#1c0f07" stroke="#1c0f07" strokeWidth="10" strokeLinejoin="round" opacity=".3" /><path d={d} fill="#F0E8D6" stroke="#F0E8D6" strokeWidth="9.500" strokeLinejoin="round" /><path d={d} fill={c} stroke="#2a150e" strokeWidth="1.400" strokeLinejoin="round" /><path d={lines} fill="none" stroke={light ? '#3a1c10' : '#F3E5C6'} strokeWidth="1.700" strokeLinecap="round" strokeLinejoin="round" opacity=".85" /></svg>
 }
