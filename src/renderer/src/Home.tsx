@@ -2,7 +2,7 @@ import { At, PassportStamp, Sprig, Tape } from './art'
 import type { Entry } from '../../shared/types'
 import { Card } from './Card'
 import { Line, useEntry } from './EntryPage'
-import { lessons } from './lessons'
+import { phrases } from './story'
 import { Clip, front, Picture, usePictures } from './pictures'
 import { active, niceDay, of, paper, T, useDesk, Write } from './ui'
 
@@ -47,7 +47,7 @@ function Playing({ e }: { e?: Entry }) {
 
 export function HomeRight() {
   const { snap, go, open } = useDesk(), now = new Date(), plan = of(snap, 'date', 'now')[0], name = plan ? (plan.title.length > 26 ? plan.title.slice(0, 25).trimEnd() + '…' : plan.title || 'a plan').toUpperCase() : snap.about.town.toUpperCase(), finished = [...snap.cards.filter((c) => c.filled).map((c) => ({ name: c.title, line: 'PAID IN FULL', day: c.filled! })), ...snap.entries.filter((e) => e.status === 'done' && e.day && e.title && e.kind !== 'home').map((e) => ({ name: e.title, line: { place: 'NEW PLACE', hike: 'HIKE', mountain: 'MOUNTAINS', book: 'BOOK READ', game: 'GAME DONE', electronics: 'IT WORKS', code: 'IT WORKS', date: 'US TWO', home: '' }[e.kind], day: e.day }))], done = finished.sort((a, b) => b.day.localeCompare(a.day))[0], book = of(snap, 'book', 'now').at(-1), game = of(snap, 'game', 'now').at(-1)
-  const seed = Math.floor(now.getTime() / 864e5), first = lessons.flatMap((l) => l.items.map(([pl, , en]) => ({ pl, en }))), pool = snap.words.length >= 5 ? snap.words : first.slice(0, 10), word = pool[seed % pool.length]
+  const seed = Math.floor(now.getTime() / 864e5), pool = snap.words.length >= 5 ? snap.words : phrases.slice(0, 12), word = pool[seed % pool.length]
   return <div className="page right" style={paper('pageR')}>
     <At x={36} y={48} w={372} h={290} r={-3} className="slip" style={paper('burg')} />
     <At x={420} y={214} w={240} h={308} r={3.5} className="slip" style={paper('graph')} />

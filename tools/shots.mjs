@@ -53,7 +53,22 @@ await Promise.all([
   test('polish', async (n) => {
     const { app, page, wait, shot } = await open(n, 1366, 700)
     await page.keyboard.press('Enter'); await wait(800); await page.locator('.tab').nth(1).focus(); await page.keyboard.press('Enter'); await wait(500); await shot('polish-empty')
-    await page.getByText('put these in my word box').click(); await wait(200); check((await page.locator('.words li').count()) === 5, 'a lesson goes into the word box'); await shot('polish-added')
+    const nav = (t) => page.locator('.polishnav button', { hasText: t }).click().then(() => wait(120)), chapter = (i) => page.locator('.chapters button').nth(i).click().then(() => wait(120)), over = []
+    const low = (sel, by) => page.evaluate(([q, y]) => { const st = document.querySelector('.stage').getBoundingClientRect(), k = st.height / 940; return [...document.querySelectorAll(q)].filter((e) => { const r = e.getBoundingClientRect(); return (r.bottom - st.top) / k > y || e.scrollWidth > e.clientWidth + 2 }).map((e) => Math.round((e.getBoundingClientRect().bottom - st.top) / k) + ' ' + q + ': ' + e.innerText.slice(0, 40)) }, [sel, by]).then((l) => over.push(...l))
+    check((await page.locator('.say i').count()) === 0, 'the English is hidden at first'); await page.locator('.say').first().click(); check((await page.locator('.say i').count()) === 1, 'one line shows its English')
+    for (let c = 0; c < 8; c++) { await chapter(c); await nav('they might say')
+      for (let q = 0; q < 6; q++) { if (q) await page.locator('.gist').nth(q).click(); await low('.asklist, .asklist b, .asklist section', 850) }
+      if (c === 0 || c === 6) await shot('polish-asks' + c)
+      for (let k = 0; k < 3; k++) { await page.getByText('show the English').click(); await low('.scene', 758); if (c === 2 && !k) await shot('polish-scene'); if (k < 2) { await page.getByText('read on').click(); await wait(80) } }
+      await nav('make it mine'); const tip = await page.evaluate(() => { const t = document.querySelector('.storytip').getBoundingClientRect(), f = [...document.querySelectorAll('.frameslip')].at(-1).getBoundingClientRect(); return f.bottom - t.top }); if (tip > 2) over.push('chapter ' + (c + 1) + ' frames over the tip by ' + Math.round(tip)); await low('.storytip', 870); if (c === 0 || c === 7) await shot('polish-mine' + c) }
+    check(over.length === 0, 'the whole story fits its pages ' + over.join(' / '))
+    await chapter(0); await nav('make it mine'); const big = page.locator('.framesay b').first(); await page.locator('.slots button', { hasText: 'dużą' }).click(); await page.locator('.slots button', { hasText: 'na wynos' }).click()
+    check((await big.innerText()) === 'Poproszę dużą kawę na wynos.' && (await page.locator('.frameen').first().innerText()) === 'A large coffee to go, please.', 'a sentence can be changed'); await page.getByText('keep this sentence').first().click(); await page.getByText('this one is in my words').waitFor()
+    await chapter(1); await nav('my turn'); await shot('polish-turn-start'); await page.getByText('START TALKING').click(); let turns = 0
+    for (; await page.locator('.options').count(); turns++) { const words = page.getByText('show me the words'); if (await words.count()) await words.click(); if (!turns) await shot('polish-turn'); await page.locator('.options button').nth(turns % 3).click(); await page.getByText('Show me what works').click(); await low('.turn .bigask', 800); if (!turns) await shot('polish-turn-answer'); await page.locator('.bigask').click(); await wait(60) }
+    check(turns === 6, 'a conversation has six turns: ' + turns); check(over.length === 0, 'the conversation fits ' + over.join(' / ')); await shot('polish-turn-done'); await page.getByText('take out my Polish card').click(); await wait(300); await page.keyboard.press('Escape'); await wait(300)
+    await page.locator('.saidit').click(); await wait(200); check(await page.locator('.saidstamp').isVisible(), 'a real conversation gets its stamp'); await shot('polish-stamp')
+    await nav('they might say'); await page.getByText('keep these in my words').click(); await page.locator('.gist').nth(1).click(); await page.getByText('keep these in my words').click(); await nav('my words'); check((await page.locator('.words li').count()) === 5, 'kept sentences are in my words'); await shot('polish-added')
     await page.getByLabel('In Polish').fill('zolw'); await page.getByLabel('In Polish').evaluate((e) => e.setSelectionRange(3, 3)); await page.locator('.letters button', { hasText: 'ł' }).click()
     check((await page.getByLabel('In Polish').inputValue()) === 'zolłw', 'letter buttons type at the cursor')
     await page.getByLabel('In Polish').fill('Chciałabym spróbować tego ciasta'); await page.getByLabel('In English').fill('I would like to try this cake'); await page.keyboard.press('Enter'); await wait(200)
@@ -61,10 +76,7 @@ await Promise.all([
     await page.getByText('PRACTISE').click(); await wait(300)
     for (let i = 0; i < 5; i++) { await page.getByText('turn it over').click(); if (i === 1) await shot('polish-quiz'); await page.getByText(i % 2 ? 'not yet' : 'I knew it').click() }
     await wait(200); await shot('polish-done'); await page.getByText('take out my Polish card').click(); await wait(300); check(await page.locator('.held .spot').isVisible(), 'practice leads to the Polish card')
-    await page.keyboard.press('Escape'); for (let i = 0; i < 4; i++) { await page.getByText('next', { exact: true }).click(); await wait(60) } await page.locator('.items .ear').first().click(); await wait(400); await shot('polish-lesson5')
-    let over = []; await page.click('.pageslip > .x').catch(() => {})
-    for (let i = 4; i < 20; i++) { over.push(...await page.evaluate(() => [...document.querySelectorAll('.items li')].filter((l) => l.scrollWidth > l.clientWidth + 2).map((l) => l.innerText))); if (i < 19) { await page.getByText('next', { exact: true }).click(); await wait(50) } }
-    check(over.length === 0, 'every lesson line fits ' + over.join(' / ')); await app.close()
+    await page.keyboard.press('Escape'); await wait(200); await page.locator('.scene .ear').first().click(); await wait(300); await shot('polish-voice'); await app.close()
   }),
   test('crash', async (n) => {
     let j = await open(n); await j.page.click('.cover'); await j.wait(700)
