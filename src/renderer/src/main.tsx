@@ -1,0 +1,10 @@
+import { createRoot } from 'react-dom/client'
+import '@fontsource/courier-prime/400.css'
+import '@fontsource/courier-prime/700.css'
+import '@fontsource/kalam/300.css'
+import '@fontsource/kalam/400.css'
+import '@fontsource/league-gothic/400.css'
+import './journal.css'
+import { App } from './App'
+import { Print } from './Print'
+createRoot(document.getElementById('root')!).render(location.search ? <Print what={new URLSearchParams(location.search)} /> : <App />)

@@ -1,0 +1,82 @@
+{
+  "name": "journal-2027",
+  "productName": "Journal 2027",
+  "version": "0.5.0",
+  "description": "A personal travel journal for 2027",
+  "private": true,
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit",
+    "shots": "electron-vite build && node tools/shots.mjs",
+    "dist": "electron-vite build && electron-builder --win --publish never",
+    "test:store": "node tools/store-test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/courier-prime": "^6.0.1",
+    "@fontsource/kalam": "^6.0.0",
+    "@fontsource/league-gothic": "^6.0.2",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/yauzl": "^3.4.0",
+    "@types/yazl": "^3.3.1",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^7.3.8",
+    "yauzl": "^3.4.0",
+    "yazl": "^3.3.1",
+    "esbuild": "0.28.2"
+  },
+  "author": "journal-2027",
+  "build": {
+    "appId": "app.journal2027",
+    "productName": "Journal 2027",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "out/**",
+      "package.json",
+      "!out/shots{,/**}"
+    ],
+    "asar": true,
+    "electronLanguages": [
+      "en-US",
+      "en-GB",
+      "pl"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "guid": "0e1ea824-63ef-5521-a51e-a72ed2e0164f",
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Journal 2027",
+      "artifactName": "Journal-2027-Setup-${version}.${ext}"
+    },
+    "publish": null
+  }
+}

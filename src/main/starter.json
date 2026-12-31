@@ -1,0 +1,39 @@
+{
+  "town": "Anywhere",
+  "cards": [
+    ["polish","Polish","10 minutes, or 5 new words","a fancy drink","hole","cup","#DDB65F","active"],
+    ["exercise","Small exercises","5 minutes of moving","a gaming evening","stamp","leaf","#A9A97E","active"],
+    ["reading","Reading","10 pages","a book","sticker","book","#C98F72","resting"],
+    ["outside","Outside","a walk or time in nature","trying a new café","sticker","heart","#A9A97E","resting"]
+  ],
+  "jar": [
+    ["Rowing boat and a picnic","spring,summer,autumn","cheap","half day","outside"],
+    ["Go to a museum on its free entry day","","free","half day","inside"],
+    ["A park we have never walked through","","free","half day","outside"],
+    ["Botanical garden with a sketchbook","spring,summer,autumn","cheap","half day","outside"],
+    ["Open-air cinema","summer","free","evening","outside"],
+    ["Blanket, thermos and a sunset","","free","evening","outside"],
+    ["A café neither of us has been to, and we order for each other","","cheap","evening","inside"],
+    ["Take 12 photos of one colour around the city","","free","half day","outside"],
+    ["Make pierogi from scratch","","cheap","evening","inside"],
+    ["Cook a dish from a country neither of us has visited","","cheap","evening","inside"],
+    ["Cook a whole meal speaking only Polish","","cheap","evening","inside"],
+    ["Build a small electronics gadget together","","cheap","half day","inside"],
+    ["Pottery workshop, or air-dry clay at home","","treat","half day","inside"],
+    ["Paint each other’s portrait in 20 minutes, no peeking","","free","evening","inside"],
+    ["Bake bread or cinnamon rolls on a rainy day","","cheap","half day","inside"],
+    ["Make a scrapbook page about our year so far","","free","evening","inside"],
+    ["Invent a small board game and play it","","free","half day","inside"],
+    ["Build the best possible film-night fort","","free","evening","inside"]
+  ],
+  "bucket": [
+    ["Hike the nearest mountain","spring,summer,autumn","cheap","full day","outside"],
+    ["A castle we have never seen","","cheap","full day","either"],
+    ["A walk to a waterfall","","cheap","full day","outside"],
+    ["Birdwatching by a lake","spring,autumn","cheap","full day","outside"],
+    ["A town known for its pottery","","cheap","full day","inside"],
+    ["A weekend by train in another country","","treat","weekend","either"],
+    ["See the sunrise from a mountain","summer,autumn","cheap","full day","outside"],
+    ["The big mountains","summer,autumn","treat","weekend","outside"]
+  ]
+}
