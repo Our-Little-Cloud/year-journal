@@ -5,7 +5,7 @@ declare global { interface Window { journal: Bridge } }
 const tex = import.meta.glob<string>('./assets/tex/*.webp', { eager: true, import: 'default' })
 export const T = (n: string) => tex[`./assets/tex/${n}.webp`]
 export const paper = (n: string): CSSProperties => ({ backgroundImage: `url(${T(n)})`, '--paper': `url(${T(n)})` }) as CSSProperties
-export const pages = ['home', 'cards', 'polish', 'passport', 'books', 'games', 'projects', 'us', 'vision', 'months', 'worry'] as const
+export const pages = ['home', 'cards', 'polish', 'back', 'passport', 'books', 'games', 'projects', 'us', 'vision', 'months', 'worry'] as const
 export type Page = (typeof pages)[number]
 export type Desk = {
   snap: Snapshot; act: (a: Action) => Promise<Snapshot | undefined>; go: (p: Page) => void

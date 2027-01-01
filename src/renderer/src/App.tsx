@@ -10,13 +10,14 @@ import { MonthPaper, monthShown, MonthSpread } from './Months'
 import { VisionSpread } from './Vision'
 import { UsLeft, UsRight } from './UsTwo'
 import { WorryLeft, WorryRight } from './Worry'
+import { BackLeft, BackRight } from './BackPage'
 import { PolishLeft, PolishRight } from './PolishPage'
 import { play, settings } from './sound'
 import { active, DeskContext, newMark, niceDay, pages, paper, T, type Desk, type Page, type View } from './ui'
 
 const W = 1600, H = 940
 const tabs: [string, string, string, Page][] = [
-  ['Punch cards', 'Pieczątki', '#8A3B34', 'cards'], ['Polish', 'Polski', '#3D4A66', 'polish'], ['Passport', 'Paszport', '#5E7257', 'passport'], ['Books', 'Książki', '#5C1F2C', 'books'], ['Games', 'Gry', '#6C6B3B', 'games'], ['Projects', 'Projekty', '#25314D', 'projects'],
+  ['Punch cards', 'Pieczątki', '#8A3B34', 'cards'], ['Polish', 'Polski', '#3D4A66', 'polish'], ['Strong back', 'Silne plecy', '#8A5A2E', 'back'], ['Passport', 'Paszport', '#5E7257', 'passport'], ['Books', 'Książki', '#5C1F2C', 'books'], ['Games', 'Gry', '#6C6B3B', 'games'], ['Projects', 'Projekty', '#25314D', 'projects'],
   ['Us two', 'My dwoje', '#AD5033', 'us'], ['Vision board', 'Mapa marzeń', '#A07C3A', 'vision'], ['Months', 'Miesiące', '#22382C', 'months'], ['Worry jar', 'Słoik zmartwień', '#7A4A30', 'worry']
 ]
 // If one page breaks, the rest of the journal stays usable.
@@ -107,14 +108,14 @@ function Journal({ snap, setSnap }: { snap: Snapshot; setSnap: (s: Snapshot) => 
     setSlip(<><b className="title">{r.ok ? (kind === 'restore' ? 'RESTORED' : 'EXPORTED') : 'THAT DID NOT WORK'}</b><span className="hand path">{r.message}</span></>)
   }
   const desk: Desk = { snap, act, go, take, tell: setSlip, punch, wake, open: openEntry, create, show: setOver }, written = snap.entries.find((e) => e.id === entry), busy = !!lifted || fresh || !!written || !!over, spread = `${page}${S[page + '.part'] ?? ''}-${epoch}`
-  const [L, Rt] = { home: [<HomeLeft out={out} />, <HomeRight />], cards: [<CardsLeft out={out} />, <CardsRight out={out} onNew={() => { play('paper'); setFresh(true) }} />], polish: [<PolishLeft />, <PolishRight />], passport: [<PassportLeft />, <PassportRight />], books: [<BooksLeft />, <BooksRight />], games: [<GamesLeft />, <GamesRight />], projects: [<ProjectsLeft />, <ProjectsRight />], us: [<UsLeft />, <UsRight />], vision: [<Bare tex="cardstockL" side="left" />, <Bare tex="cardstockR" side="right" />], months: [<MonthPaper m={monthShown(S)} side="left" />, <MonthPaper m={monthShown(S)} side="right" />], worry: [<WorryLeft />, <WorryRight />] }[page]
+  const [L, Rt] = { home: [<HomeLeft out={out} />, <HomeRight />], cards: [<CardsLeft out={out} />, <CardsRight out={out} onNew={() => { play('paper'); setFresh(true) }} />], polish: [<PolishLeft />, <PolishRight />], back: [<BackLeft />, <BackRight />], passport: [<PassportLeft />, <PassportRight />], books: [<BooksLeft />, <BooksRight />], games: [<GamesLeft />, <GamesRight />], projects: [<ProjectsLeft />, <ProjectsRight />], us: [<UsLeft />, <UsRight />], vision: [<Bare tex="cardstockL" side="left" />, <Bare tex="cardstockR" side="right" />], months: [<MonthPaper m={monthShown(S)} side="left" />, <MonthPaper m={monthShown(S)} side="right" />], worry: [<WorryLeft />, <WorryRight />] }[page]
   return <DeskContext.Provider value={desk}><div className={`table ${motion ? '' : 'still'}`} style={paper('table')}>
     <InkFilters />
     <div className={`stage ${phase}`} style={{ width: W, height: H, transform: `translate(-50%,-50%) scale(${scale})` }}>
       <img className="cup" src={T('cup')} alt="" />
       <div className="book" inert={busy}>
         <div className="board rightboard" style={paper('cloth')} />
-        <nav className="tabs" aria-label="Sections">{tabs.map(([en, pl, color, to], i) => <button key={en} className={`tab k${i % 3}`} aria-current={to === page ? 'page' : undefined} style={{ top: 24 + i * 77, width: [142, 150, 136, 146, 139][i % 5], left: [0, 5, -3, 3, -5, 2, 6, -2, 4, 0][i], transform: `rotate(${[0.5, -0.6, 0.3, -0.3, 0.7, -0.5, 0.2, 0.6, -0.7, 0.4][i]}deg)` }} tabIndex={phase === 'open' ? 0 : -1}
+        <nav className="tabs" aria-label="Sections">{tabs.map(([en, pl, color, to], i) => <button key={en} className={`tab k${i % 3}`} aria-current={to === page ? 'page' : undefined} style={{ top: 12 + i * 72, width: [142, 150, 136, 146, 139][i % 5], left: [0, 5, -3, 3, -5, 2, 6, -2, 4, 0, 3][i], transform: `rotate(${[0.5, -0.6, 0.3, -0.3, 0.7, -0.5, 0.2, 0.6, -0.7, 0.4, -0.4][i]}deg)` }} tabIndex={phase === 'open' ? 0 : -1}
           onClick={() => go(to)}><i style={{ background: `url(${T('grain')}), ${color}` }} /><span className="title">{en}</span>{polish && <small className="hand" lang="pl">{pl}</small>}</button>)}</nav>
         <div className="stack r" /><div key={'r' + spread}><Safe side="right">{Rt}</Safe></div>
         <div className={`lefthalf ${turned ? 'flipped' : ''}`} key={'l' + spread} inert={phase !== 'open'}><div className="board leftboard" style={paper('cloth')} /><div className="stack l" /><Safe side="left">{L}</Safe></div>
